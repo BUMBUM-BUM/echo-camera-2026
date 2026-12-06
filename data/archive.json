@@ -1,43 +1,8 @@
 {
   "project": "ЭХО-КАМЕРА 2026",
-  "updatedAt": "2026-12-06T22:56:51.247Z",
-  "deletedIds": [],
-  "cards": [
-    {
-      "id": "card-1796597686792-qh0f",
-      "type": "item",
-      "title": "га",
-      "heroImage": "",
-      "heroCaption": "",
-      "summary": "га",
-      "updatedAt": "2026-12-06T22:54:58.068Z",
-      "props": {
-        "category": "Гаджет",
-        "era": "2040",
-        "scenes": "1",
-        "owner": "Кира",
-        "dept": "Реквизит",
-        "status": "Идея"
-      },
-      "sections": [
-        {
-          "title": "Внешний вид и материалы",
-          "body": ""
-        },
-        {
-          "title": "Индикация и работа в кадре",
-          "body": ""
-        },
-        {
-          "title": "Технический предел (чего не делает)",
-          "body": ""
-        },
-        {
-          "title": "Заметки цеху",
-          "body": ""
-        }
-      ],
-      "gallery": []
-    }
-  ]
+  "updatedAt": "2026-12-06T22:57:00.825Z",
+  "deletedIds": [
+    "card-1796597686792-qh0f"
+  ],
+  "cards": []
 }
