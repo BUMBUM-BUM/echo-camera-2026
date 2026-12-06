@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ЭХО-КАМЕРА 2026 — Архив проекта</title>
+<style>
+  :root {
+    --bg-deep: #0a0c10;
+    --bg-surface: #12161d;
+    --bg-elevated: #181e27;
+    --bg-input: #0e1218;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-amber: rgba(224, 161, 88, 0.38);
+    --text-main: #ebeef2;
+    --text-muted: #939eae;
+    --text-dim: #616d7e;
+    --amber: #e0a158;
+    --amber-soft: rgba(224, 161, 88, 0.14);
+    --cyan: #6e9cb2;
+    --cyan-soft: rgba(110, 156, 178, 0.15);
+    --danger: #d46a6a;
+    --ok: #6fb38b;
+    --serif: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: Consolas, 'SF Mono', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-deep);
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(224, 161, 88, 0.09), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(110, 156, 178, 0.06), transparent 70%);
+    color: var(--text-main);
+    font-family: var(--sans);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+
+  /* Top Header */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(10, 12, 16, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 12px 18px 10px;
+  }
+
+  .header-top {
+    max-width: 1260px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: var(--amber);
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border: 1px solid rgba(224, 161, 88, 0.28);
+    border-radius: 4px;
+    background: rgba(224, 161, 88, 0.06);
+  }
+
+  .brand-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sync-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .sync-pill:hover { border-color: var(--border-amber); color: var(--text-main); }
+
+  .btn {
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-main);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.18s ease;
+  }
+  .btn:hover { border-color: rgba(255,255,255,0.22); background: #202834; }
+  .btn-primary {
+    background: linear-gradient(135deg, #d89648, #b9752b);
+    border-color: rgba(255, 214, 165, 0.35);
+    color: #0b0d10;
+    font-weight: 600;
+  }
+  .btn-primary:hover { filter: brightness(1.08); background: linear-gradient(135deg, #e2a256, #c67f32); }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); padding: 6px 10px; }
+  .btn-ghost:hover { color: var(--text-main); background: rgba(255,255,255,0.05); }
+  .btn-danger { color: var(--danger); border-color: rgba(212,106,106,0.25); background: rgba(212,106,106,0.07); }
+
+  /* Controls: Search & Tabs */
+  .controls-bar {
+    max-width: 1260px;
+    margin: 10px auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .tabs-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .tabs-scroll::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .tab-btn.active {
+    background: var(--amber-soft);
+    border-color: var(--border-amber);
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 180px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--border-amber); }
+
+  .subfilter-select {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    outline: none;
+  }
+
+  /* Main Grid */
+  .container {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 18px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+  }
+
+  .card-tile {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 11px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card-tile:hover {
+    transform: translateY(-2px);
+    border-color: rgba(224, 161, 88, 0.35);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  .tile-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9.5;
+    background: radial-gradient(circle at 50% 45%, #1d2531 0%, #0d1117 100%);
+    overflow: hidden;
+  }
+  .tile-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+  .card-tile:hover .tile-cover img { transform: scale(1.03); }
+
+  .tile-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .echo-rings {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 1px solid rgba(224, 161, 88, 0.22);
+    box-shadow: 0 0 0 14px rgba(224, 161, 88, 0.06), 0 0 0 28px rgba(110, 156, 178, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+  }
+
+  .tile-badges {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    right: 9px;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(10, 12, 16, 0.78);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text-main);
+  }
+  .badge-era-2030 { color: var(--amber); border-color: rgba(224,161,88,0.35); }
+  .badge-era-2040 { color: var(--cyan); border-color: rgba(110,156,178,0.35); }
+
+  .tile-body {
+    padding: 13px 15px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .tile-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    color: #f4f6f9;
+    line-height: 1.28;
+  }
+
+  .tile-summary {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tile-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  /* Full Card Modal (Sheet / Presentation Slide) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(5, 7, 10, 0.88);
+    backdrop-filter: blur(10px);
+    display: none;
+    overflow-y: auto;
+    padding: 0;
+  }
+  .modal-backdrop.open { display: block; }
+
+  .card-sheet {
+    max-width: 880px;
+    margin: 24px auto 60px;
+    background: var(--bg-surface);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+  }
+
+  @media (max-width: 720px) {
+    .card-sheet {
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      min-height: 100vh;
+    }
+  }
+
+  .sheet-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(10, 12, 16, 0.92);
+    border-bottom: 1px solid var(--border-subtle);
+    gap: 8px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .sheet-hero {
+    position: relative;
+    width: 100%;
+    background: #0c0f14;
+  }
+  .sheet-hero-media {
+    width: 100%;
+    max-height: 450px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+    cursor: zoom-in;
+  }
+  .sheet-hero-empty {
+    aspect-ratio: 21 / 7;
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 50%, rgba(224,161,88,0.09), #0b0e13 75%);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .hero-caption-bar {
+    padding: 9px 22px;
+    background: rgba(10, 12, 16, 0.75);
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 12.5px;
+    font-style: italic;
+    color: var(--amber);
+  }
+
+  .sheet-content {
+    padding: 22px 24px 32px;
+  }
+  @media (max-width: 600px) {
+    .sheet-content { padding: 18px 16px 28px; }
+  }
+
+  .sheet-kicker {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+    margin-bottom: 6px;
+  }
+
+  .sheet-title {
+    margin: 0 0 12px;
+    font-family: var(--serif);
+    font-size: clamp(24px, 4vw, 34px);
+    line-height: 1.2;
+    color: #f9fafb;
+  }
+
+  .sheet-summary {
+    margin: 0 0 20px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #cfd6e0;
+    padding-left: 14px;
+    border-left: 2px solid var(--amber);
+  }
+
+  /* Properties Strip */
+  .props-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 10px;
+    padding: 14px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    margin-bottom: 24px;
+  }
+
+  .prop-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .prop-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+  .prop-val {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-main);
+  }
+
+  /* Detailed Sections */
+  .detail-section {
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .detail-section:last-child { border-bottom: none; }
+
+  .detail-heading {
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--amber);
+  }
+  .detail-body {
+    margin: 0;
+    font-size: 14.5px;
+    color: #d6dce5;
+    white-space: pre-wrap;
+  }
+
+  /* Reference Gallery */
+  .gallery-block {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .gallery-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .gallery-item img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    cursor: zoom-in;
+  }
+  .gallery-cap {
+    padding: 7px 9px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* Edit Form Inputs */
+  .field-group { margin-bottom: 14px; }
+  .field-label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--amber);
+    margin-bottom: 5px;
+  }
+  .input-text, .input-area, .input-select {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--text-main);
+    border-radius: 7px;
+    padding: 9px 11px;
+    font-family: var(--sans);
+    font-size: 14px;
+    outline: none;
+  }
+  .input-text:focus, .input-area:focus, .input-select:focus {
+    border-color: var(--amber);
+  }
+  .input-area { min-height: 82px; resize: vertical; line-height: 1.5; }
+
+  .section-editor-card {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .section-editor-top {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  /* Presentation Mode Overrides */
+  .presentation-mode .hide-in-pres { display: none !important; }
+  .presentation-mode .card-sheet {
+    max-width: 1020px;
+    border-color: rgba(224, 161, 88, 0.25);
+  }
+  .presentation-mode .sheet-title { font-size: clamp(28px, 4.5vw, 42px); }
+  .presentation-mode .sheet-summary { font-size: 18px; }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0, 0, 0, 0.94);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 92vh; object-fit: contain; border-radius: 6px; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand-stamp">
+      <span class="brand-dot"></span>
+      <span>ЭХО-КАМЕРА 2026</span>
+    </div>
+    <div class="header-actions">
+      <button class="sync-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Статус облака, ссылки для команды и резервные копии">
+        ☁ Загрузка...
+      </button>
+      <button class="btn btn-ghost" onclick="manualRefreshCloud()" title="Подтянуть свежие правки команды из облака" style="padding:6px 9px;">↻</button>
+      <button class="btn btn-primary" onclick="createNewCard()">+ Новая карточка</button>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="tabs-scroll" id="typeTabs"></div>
+    <div class="filter-row">
+      <input type="search" id="searchInput" class="search-input" placeholder="Поиск по названию, сценам, реквизиту, тексту..." oninput="renderGrid()">
+      <select id="subFilter" class="subfilter-select" onchange="renderGrid()"></select>
+      <select id="eraFilter" class="subfilter-select" onchange="renderGrid()">
+        <option value="all">Все эпохи</option>
+        <option value="2030">2030</option>
+        <option value="2040">2040</option>
+        <option value="Сквозной">Сквозной</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="cards-grid" id="cardsGrid"></div>
+</main>
+
+<!-- Card View / Edit / Presentation Modal -->
+<div class="modal-backdrop" id="cardModal" onclick="if(event.target===this && !isEditing) closeCardModal()">
+  <div class="card-sheet" id="cardSheet"></div>
+</div>
+
+<!-- Cloud Sync & Backup Modal -->
+<div class="modal-backdrop" id="syncModal" onclick="if(event.target===this) closeSyncModal()">
+  <div class="card-sheet" style="max-width:580px; margin-top:48px;">
+    <div class="sheet-topbar">
+      <div class="brand-stamp"><span class="brand-dot"></span><span>ЭХО-КАМЕРА 2026 · СИНХРОНИЗАЦИЯ</span></div>
+      <button class="btn btn-ghost" onclick="closeSyncModal()">✕</button>
+    </div>
+    <div class="sheet-content">
+      <h3 style="margin-top:0; font-family:var(--serif); color:var(--amber);">Автономное облако 24/7 (без ПК и без VPN)</h3>
+      <p style="font-size:13.5px; color:var(--text-muted);">
+        Сайт работает круглосуточно на <b>GitHub Pages</b>. Все зрители автоматически видят актуальные карточки из облака. Чтобы редактировать карточки и загружать фото с любого устройства, используется ключ репозитория.
+      </p>
+
+      <div class="field-group">
+        <label class="field-label">GitHub Репозиторий (владелец/репозиторий)</label>
+        <input id="ghRepo" class="input-text" placeholder="BUMBUM-BUM/echo-camera-2026">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Ветка (по умолчанию main)</label>
+        <input id="ghBranch" class="input-text" value="main">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Ключ записи (GitHub Token)</label>
+        <input id="ghToken" type="password" class="input-text" placeholder="ghp_... или github_pat_...">
+        <div style="font-size:11.5px; color:var(--text-dim); margin-top:5px;">
+          Совет для команды: для соавторов лучше выпустить отдельный Fine-grained token (GitHub → Settings → Developer settings → Fine-grained tokens) с доступом <b>Contents: Read &amp; Write</b> только к репозиторию <code>echo-camera-2026</code>.
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+        <button class="btn btn-primary" onclick="saveGhConfigAndSync()">Сохранить и синхронизировать</button>
+        <button class="btn" onclick="copyViewerLink()">Ссылка для просмотра / питчинга</button>
+        <button class="btn" onclick="copyInviteLink()">Ссылка с правом редактора</button>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border-subtle); margin:18px 0;">
+      <div class="field-label" style="margin-bottom:8px;">Резервные копии и выгрузка в облачное хранилище</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button class="btn btn-primary" id="exportAllDocxBtn" onclick="exportAllCardsDocx()">↓ Все карточки (.docx)</button>
+        <button class="btn" onclick="exportArchiveJson()">↓ Весь архив (.json)</button>
+        <label class="btn" style="margin:0;">
+          ↑ Загрузить (.json)
+          <input type="file" accept=".json" style="display:none" onchange="importArchiveJson(event)">
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Fullscreen Image Lightbox -->
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<script src="seed_data.js"></script>
+<script>
+// ==================== SCHEMAS FOR THE 5 CARD TYPES ====================
+const CARD_SCHEMAS = {
+  character: {
+    label: "Персонажи",
+    singular: "Персонаж",
+    titleLabel: "Имя",
+    subFilterKey: "role",
+    subFilterOptions: ["Главная роль", "Ключевая роль", "Второй план", "Эпизод / Голос"],
+    fields: [
+      { key: "role", label: "Роль", options: ["Главная роль", "Ключевая роль", "Второй план", "Эпизод / Голос"] },
+      { key: "era", label: "Эпоха", options: ["2030", "2040", "Сквозной"] },
+      { key: "scenes", label: "Сцены" },
+      { key: "status", label: "Статус", options: ["Идея", "В разработке", "Поиск каста", "Утверждено"] },
+      { key: "dreamcast", label: "Дримкаст" }
+    ],
+    presets: {
+      "Полный портрет героя": ["Психология и мотивация", "Субъективная правда", "Арка трансформации", "Пластика и детали"],
+      "Эпизодический персонаж": ["Функция в сцене", "Внешний акцент и действие"]
+    }
+  },
+  item: {
+    label: "Предметы и гаджеты",
+    singular: "Предмет / Гаджет",
+    titleLabel: "Название",
+    subFilterKey: "category",
+    subFilterOptions: ["Гаджет", "Предмет", "Костюм"],
+    fields: [
+      { key: "category", label: "Категория", options: ["Гаджет", "Предмет", "Костюм"] },
+      { key: "era", label: "Эпоха", options: ["2030", "2040", "Сквозной"] },
+      { key: "scenes", label: "Сцены" },
+      { key: "owner", label: "Персонаж / Владелец" },
+      { key: "dept", label: "Цех", options: ["Реквизит", "Худпост", "Костюм и грим", "VFX и графика", "Свет / Звук"] },
+      { key: "status", label: "Статус", options: ["Идея", "В проработке", "Изготовление / Поиск", "Утверждено"] }
+    ],
+    presets: {
+      "Профиль: Гаджет": ["Внешний вид и материалы", "Индикация и работа в кадре", "Технический предел (чего не делает)", "Заметки цеху"],
+      "Профиль: Предмет (Реквизит)": ["Фактура и следы бытования", "Действие в сцене", "Смысловая связка", "Дубли для площадки"],
+      "Профиль: Костюм и грим": ["Состав образа и ткани", "Грим и физическое состояние", "Контраст эпох / состояний"]
+    }
+  },
+  location: {
+    label: "Локации",
+    singular: "Локация",
+    titleLabel: "Название",
+    subFilterKey: "locType",
+    subFilterOptions: ["Интерьер", "Экстерьер", "Инт. / Нат."],
+    fields: [
+      { key: "locType", label: "Тип", options: ["Интерьер", "Экстерьер", "Инт. / Нат."] },
+      { key: "era", label: "Эпоха", options: ["2030", "2040", "Сквозной"] },
+      { key: "scenes", label: "Сцены" },
+      { key: "weather", label: "Погода / Температура" },
+      { key: "status", label: "Статус", options: ["Концепт", "Скаут", "Утверждено"] }
+    ],
+    presets: {
+      "Профиль локации": ["Архитектура и предметная среда", "Мизансцена и оптика", "Световое решение", "Заметки для скаута"]
+    }
+  },
+  world: {
+    label: "Мир и организации",
+    singular: "Мир / Организация",
+    titleLabel: "Название",
+    subFilterKey: "orgType",
+    subFilterOptions: ["Корпорация", "Институт", "Среда", "Правило мира / Термин"],
+    fields: [
+      { key: "orgType", label: "Тип", options: ["Корпорация", "Институт", "Среда", "Правило мира / Термин"] },
+      { key: "era", label: "Эпоха", options: ["2030", "2040", "Сквозной"] },
+      { key: "scenes", label: "Сцены" },
+      { key: "status", label: "Статус", options: ["Базовый канон", "В разработке", "Идея"] }
+    ],
+    presets: {
+      "Организация / Корпорация": ["История и устройство", "Идеология и речевой код", "Визуальная айдентика"],
+      "Правило мира / Глоссарий": ["Определение и механика", "Как считывается зрителем без слов"]
+    }
+  },
+  scene: {
+    label: "Сцены",
+    singular: "Сцена",
+    titleLabel: "Название сцены",
+    subFilterKey: "block",
+    subFilterOptions: ["Пролог", "Основной акт", "Кульминация", "Эпилог"],
+    fields: [
+      { key: "number", label: "№ сцены" },
+      { key: "block", label: "Блок", options: ["Пролог", "Основной акт", "Кульминация", "Эпилог"] },
+      { key: "location", label: "Локация" },
+      { key: "characters", label: "Персонажи" },
+      { key: "items", label: "Предметы" },
+      { key: "function", label: "Функция" },
+      { key: "duration", label: "Хронометраж" },
+      { key: "status", label: "Статус", options: ["План карточки", "Черновик", "Прописана в КИТ", "Финал"] }
+    ],
+    presets: {
+      "Профиль сцены": ["Драматическое событие", "Визуально-звуковой акцент", "Сквозные ружья и заметки"]
+    }
+  }
+};
+
+// ==================== STATE & STORAGE ====================
+const DEFAULT_PUBLIC_REPO = "BUMBUM-BUM/echo-camera-2026";
+const DEFAULT_PUBLIC_BRANCH = "main";
+
+let archive = { project: "ЭХО-КАМЕРА 2026", cards: [], deletedIds: [] };
+let activeType = "all";
+let currentCardId = null;
+let editingDraft = null;
+let isNewDraft = false;
+let uploadingCount = 0;
+let isEditing = false;
+let isPresentation = false;
+let serverAvailable = false;
+let ghSha = null;
+let syncStateText = "";
+
+const LS_KEY = "echo_camera_2026_archive_v2";
+const GH_CFG_KEY = "echo_camera_2026_gh_cfg";
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function parseInviteHash() {
+  if (location.hash.startsWith("#gh=")) {
+    try {
+      const b64 = decodeURIComponent(location.hash.slice(4));
+      const decoded = JSON.parse(atob(b64));
+      if (decoded.repo && decoded.token) {
+        localStorage.setItem(GH_CFG_KEY, JSON.stringify(decoded));
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    } catch (e) {}
+  }
+}
+
+function getGhConfig() {
+  try { return JSON.parse(localStorage.getItem(GH_CFG_KEY) || "null"); } catch { return null; }
+}
+
+function isLocalHostEnv() {
+  const h = location.hostname;
+  return h === "localhost" || h === "127.0.0.1" || location.port === "8765";
+}
+
+async function initApp() {
+  parseInviteHash();
+  // 1. Instant paint from localStorage or embedded seed_data.js
+  const cached = localStorage.getItem(LS_KEY);
+  if (cached) {
+    try { archive = JSON.parse(cached); } catch {}
+  }
+  if ((!archive || !Array.isArray(archive.cards)) && window.ECHO_SEED_ARCHIVE) {
+    archive = JSON.parse(JSON.stringify(window.ECHO_SEED_ARCHIVE));
+  }
+  archive.cards = archive.cards || [];
+  archive.deletedIds = archive.deletedIds || [];
+
+  renderTabs();
+  updateSubFilterOptions();
+  renderGrid();
+  updateSyncBadge();
+
+  // 2. Check local Python server ONLY when opened locally
+  if (isLocalHostEnv()) {
+    try {
+      const res = await fetch("/api/ping", { cache: "no-store" });
+      if (res.ok) {
+        serverAvailable = true;
+        const r2 = await fetch("/api/archive", { cache: "no-store" });
+        if (r2.ok) {
+          const srvData = await r2.json();
+          if (srvData && Array.isArray(srvData.cards)) {
+            archive = srvData;
+            archive.deletedIds = archive.deletedIds || [];
+            localStorage.setItem(LS_KEY, JSON.stringify(archive));
+            renderTabs();
+            renderGrid();
+          }
+        }
+      }
+    } catch {}
+  }
+
+  // 3. Always pull latest live archive from GitHub Cloud (works with or without token!)
+  const gh = getGhConfig();
+  if (gh && gh.repo && gh.token) {
+    await pullFromGitHub(gh);
+  } else if (!serverAvailable) {
+    await pullPublicArchive();
+  }
+  updateSyncBadge();
+}
+
+function updateSyncBadge(tempMsg, tempColor) {
+  const btn = document.getElementById("syncStatusBtn");
+  if (!btn) return;
+  if (tempMsg) {
+    btn.textContent = tempMsg;
+    btn.style.color = tempColor || "var(--amber)";
+    return;
+  }
+  const gh = getGhConfig();
+  if (gh && gh.repo && gh.token) {
+    btn.textContent = "☁ Облако 24/7 · Редактор";
+    btn.style.color = "var(--ok)";
+  } else if (serverAvailable) {
+    btn.textContent = "● Локальная папка ПК";
+    btn.style.color = "var(--amber)";
+  } else {
+    btn.textContent = "👁 Режим просмотра (Подключить запись)";
+    btn.style.color = "var(--cyan)";
+  }
+}
+
+async function manualRefreshCloud() {
+  updateSyncBadge("↻ Обновление...", "var(--amber)");
+  const gh = getGhConfig();
+  if (gh && gh.repo && gh.token) {
+    await pullFromGitHub(gh);
+  } else {
+    await pullPublicArchive();
+  }
+  updateSyncBadge("✓ Обновлено", "var(--ok)");
+  setTimeout(() => updateSyncBadge(), 1600);
+}
+
+async function persistArchive() {
+  archive.updatedAt = new Date().toISOString();
+  archive.deletedIds = archive.deletedIds || [];
+  localStorage.setItem(LS_KEY, JSON.stringify(archive));
+  renderTabs();
+  renderGrid();
+
+  if (serverAvailable) {
+    try {
+      await fetch("/api/archive", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(archive)
+      });
+    } catch (e) { console.warn("Server save warn:", e); }
+  }
+
+  const gh = getGhConfig();
+  if (gh && gh.repo && gh.token) {
+    updateSyncBadge("☁ Сохранение в облако...", "var(--amber)");
+    const ok = await pushToGitHub(gh);
+    if (ok) {
+      updateSyncBadge("✓ Сохранено в облако", "var(--ok)");
+      setTimeout(() => updateSyncBadge(), 2000);
+    } else {
+      updateSyncBadge("⚠ Ошибка облака (сохранено локально)", "var(--danger)");
+    }
+  }
+}
+
+// ==================== GITHUB CLOUD SYNC (24/7, 0 RUB, NO VPN IN RU) ====================
+function decodeB64Utf8(b64Str) {
+  const bin = Uint8Array.from(atob(b64Str.replace(/\s/g, "")), c => c.charCodeAt(0));
+  return new TextDecoder("utf-8").decode(bin);
+}
+
+function encodeUtf8B64(str) {
+  const utf8Bytes = new TextEncoder().encode(str);
+  const chunks = [];
+  for (let i = 0; i < utf8Bytes.length; i += 0x8000) {
+    chunks.push(String.fromCharCode.apply(null, utf8Bytes.subarray(i, i + 0x8000)));
+  }
+  return btoa(chunks.join(""));
+}
+
+function mergeArchives(localArc, remoteArc) {
+  if (!remoteArc || !Array.isArray(remoteArc.cards)) return localArc;
+  const deleted = new Set([...(localArc.deletedIds || []), ...(remoteArc.deletedIds || [])]);
+  const map = new Map();
+  for (const c of remoteArc.cards) {
+    if (!deleted.has(c.id)) map.set(c.id, c);
+  }
+  for (const c of (localArc.cards || [])) {
+    if (deleted.has(c.id)) continue;
+    const rem = map.get(c.id);
+    if (!rem) {
+      map.set(c.id, c);
+    } else {
+      const lt = c.updatedAt || "";
+      const rt = rem.updatedAt || "";
+      if (lt >= rt) map.set(c.id, c);
+    }
+  }
+  return {
+    project: localArc.project || remoteArc.project || "ЭХО-КАМЕРА 2026",
+    updatedAt: new Date().toISOString(),
+    deletedIds: [...deleted].slice(-200),
+    cards: [...map.values()]
+  };
+}
+
+async function pullPublicArchive() {
+  try {
+    // 1. Try real-time GitHub API unauthenticated (0s cache delay)
+    const apiUrl = `https://api.github.com/repos/${DEFAULT_PUBLIC_REPO}/contents/data/archive.json?ref=${DEFAULT_PUBLIC_BRANCH}`;
+    const r = await fetch(apiUrl, { headers: { "Accept": "application/vnd.github+json" }, cache: "no-store" });
+    if (r.ok) {
+      const meta = await r.json();
+      ghSha = meta.sha;
+      let text = "";
+      if (meta.content) {
+        text = decodeB64Utf8(meta.content);
+      } else if (meta.download_url) {
+        text = await (await fetch(meta.download_url + "?t=" + Date.now(), { cache: "no-store" })).text();
+      }
+      if (text) {
+        const remote = JSON.parse(text);
+        if (remote.cards) {
+          archive = remote;
+          archive.deletedIds = archive.deletedIds || [];
+          localStorage.setItem(LS_KEY, JSON.stringify(archive));
+          renderTabs();
+          renderGrid();
+          return;
+        }
+      }
+    }
+  } catch (e) {}
+
+  // 2. Fallback to static ./data/archive.json on GitHub Pages
+  try {
+    const r2 = await fetch(`./data/archive.json?t=${Date.now()}`, { cache: "no-store" });
+    if (r2.ok) {
+      const remote = await r2.json();
+      if (remote.cards) {
+        archive = remote;
+        archive.deletedIds = archive.deletedIds || [];
+        localStorage.setItem(LS_KEY, JSON.stringify(archive));
+        renderTabs();
+        renderGrid();
+      }
+    }
+  } catch (e) {}
+}
+
+async function pullFromGitHub(gh) {
+  try {
+    const branch = gh.branch || "main";
+    const url = `https://api.github.com/repos/${gh.repo}/contents/data/archive.json?ref=${encodeURIComponent(branch)}`;
+    const r = await fetch(url, {
+      headers: { "Authorization": `Bearer ${gh.token}`, "Accept": "application/vnd.github+json" },
+      cache: "no-store"
+    });
+    if (r.ok) {
+      const meta = await r.json();
+      ghSha = meta.sha;
+      let text = "";
+      if (meta.content) {
+        text = decodeB64Utf8(meta.content);
+      } else if (meta.download_url) {
+        text = await (await fetch(meta.download_url + "?t=" + Date.now(), { cache: "no-store" })).text();
+      }
+      if (text) {
+        const remote = JSON.parse(text);
+        if (remote.cards) {
+          archive = remote;
+          archive.deletedIds = archive.deletedIds || [];
+          localStorage.setItem(LS_KEY, JSON.stringify(archive));
+          renderTabs();
+          renderGrid();
+        }
+      }
+    }
+  } catch (e) { console.warn("GH pull:", e); }
+}
+
+async function pushToGitHub(gh) {
+  try {
+    const branch = gh.branch || "main";
+    const url = `https://api.github.com/repos/${gh.repo}/contents/data/archive.json`;
+    const headers = {
+      "Authorization": `Bearer ${gh.token}`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+
+    // Always fetch latest remote sha + merge concurrent card edits before PUT
+    const check = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, { headers, cache: "no-store" });
+    if (check.ok) {
+      const meta = await check.json();
+      ghSha = meta.sha;
+      if (meta.content) {
+        try {
+          const remote = JSON.parse(decodeB64Utf8(meta.content));
+          archive = mergeArchives(archive, remote);
+          localStorage.setItem(LS_KEY, JSON.stringify(archive));
+          renderTabs();
+          renderGrid();
+        } catch {}
+      }
+    }
+
+    const contentB64 = encodeUtf8B64(JSON.stringify(archive, null, 2));
+    const body = { message: "Update archive card", content: contentB64, branch };
+    if (ghSha) body.sha = ghSha;
+
+    const r = await fetch(url, { method: "PUT", headers, body: JSON.stringify(body) });
+    if (r.ok) {
+      ghSha = (await r.json()).content.sha;
+      return true;
+    }
+    return false;
+  } catch (e) {
+    console.warn("GH push:", e);
+    return false;
+  }
+}
+
+// ==================== IMAGE UPLOAD & CLIENT COMPRESSION ====================
+function compressImageFile(file, maxDim = 1280, quality = 0.84) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+          else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadReferenceImage(file) {
+  const dataUrl = await compressImageFile(file);
+  if (serverAvailable) {
+    try {
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: file.name, dataUrl })
+      });
+      if (res.ok) {
+        const j = await res.json();
+        if (j.url) return j.url;
+      }
+    } catch {}
+  }
+  const gh = getGhConfig();
+  if (gh && gh.repo && gh.token) {
+    try {
+      const b64 = dataUrl.split(",")[1];
+      const fname = `data/media/${Date.now()}_${Math.random().toString(36).slice(2,7)}.jpg`;
+      const branch = gh.branch || "main";
+      const r = await fetch(`https://api.github.com/repos/${gh.repo}/contents/${fname}`, {
+        method: "PUT",
+        headers: {
+          "Authorization": `Bearer ${gh.token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: "Upload reference photo", content: b64, branch })
+      });
+      if (r.ok) {
+        const meta = await r.json();
+        return meta.content.download_url || fname;
+      }
+    } catch {}
+  }
+  return dataUrl; // Works offline right inside archive JSON!
+}
+
+// ==================== RENDER TABS & GRID ====================
+function renderTabs() {
+  const counts = { all: archive.cards.length };
+  Object.keys(CARD_SCHEMAS).forEach(k => counts[k] = 0);
+  archive.cards.forEach(c => { if (counts[c.type] !== undefined) counts[c.type]++; });
+
+  const tabs = [
+    { id: "all", label: `Весь архив (${counts.all})` },
+    ...Object.entries(CARD_SCHEMAS).map(([k, v]) => ({ id: k, label: `${v.label} (${counts[k]})` }))
+  ];
+
+  document.getElementById("typeTabs").innerHTML = tabs.map(t =>
+    `<button class="tab-btn ${activeType === t.id ? 'active' : ''}" onclick="selectType('${t.id}')">${esc(t.label)}</button>`
+  ).join("");
+}
+
+function selectType(t) {
+  activeType = t;
+  renderTabs();
+  updateSubFilterOptions();
+  renderGrid();
+}
+
+function updateSubFilterOptions() {
+  const sel = document.getElementById("subFilter");
+  if (activeType === "all") {
+    sel.style.display = "none";
+    sel.value = "all";
+    return;
+  }
+  const schema = CARD_SCHEMAS[activeType];
+  sel.style.display = "inline-block";
+  sel.innerHTML = `<option value="all">Все подвиды</option>` +
+    schema.subFilterOptions.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+}
+
+function getFilteredCards() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const sub = document.getElementById("subFilter").value;
+  const era = document.getElementById("eraFilter").value;
+
+  let list = archive.cards.filter(c => {
+    if (activeType !== "all" && c.type !== activeType) return false;
+    if (activeType !== "all" && sub && sub !== "all") {
+      const key = CARD_SCHEMAS[activeType].subFilterKey;
+      if ((c.props?.[key] || "") !== sub) return false;
+    }
+    if (era !== "all") {
+      const cardEra = c.props?.era || (c.props?.block === "Пролог" ? "2030" : "2040");
+      if (cardEra !== era) return false;
+    }
+    if (q) {
+      const hay = [
+        c.title, c.summary, c.heroCaption,
+        ...Object.values(c.props || {}),
+        ...(c.sections || []).map(s => s.title + " " + s.body)
+      ].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (activeType === "scene") {
+    list.sort((a, b) => (parseInt(a.props?.number) || 999) - (parseInt(b.props?.number) || 999));
+  }
+  return list;
+}
+
+function renderGrid() {
+  const list = getFilteredCards();
+  const grid = document.getElementById("cardsGrid");
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--text-dim);">Карточки по этому фильтру не найдены. Нажмите «+ Новая карточка», чтобы добавить.</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(c => {
+    const schema = CARD_SCHEMAS[c.type] || CARD_SCHEMAS.item;
+    const subVal = c.type === "scene" ? `СЦЕНА ${c.props?.number || ""}` : (c.props?.[schema.subFilterKey] || schema.singular);
+    const eraVal = c.props?.era || c.props?.block || "";
+    const eraClass = eraVal === "2030" || eraVal === "Пролог" ? "badge-era-2030" : (eraVal === "2040" ? "badge-era-2040" : "");
+    const scenesNote = c.type === "scene"
+      ? `${c.props?.duration || ""} · ${c.props?.location || ""}`
+      : (c.props?.scenes ? `Сцены: ${c.props.scenes}` : "");
+
+    return `
+      <article class="card-tile" onclick="openCard('${esc(c.id)}')">
+        <div class="tile-cover">
+          ${c.heroImage
+            ? `<img src="${esc(c.heroImage)}" alt="${esc(c.title)}" loading="lazy">`
+            : `<div class="tile-placeholder"><div class="echo-rings">ЭХО</div></div>`
+          }
+          <div class="tile-badges">
+            <span class="badge">${esc(subVal)}</span>
+            ${eraVal ? `<span class="badge ${eraClass}">${esc(eraVal)}</span>` : ""}
+          </div>
+        </div>
+        <div class="tile-body">
+          <h2 class="tile-title">${c.type === "scene" && c.props?.number ? `${esc(c.props.number)}. ` : ""}${esc(c.title)}</h2>
+          <p class="tile-summary">${esc(c.summary || "Без краткого описания")}</p>
+          <div class="tile-footer">
+            <span>${esc(scenesNote)}</span>
+            <span>${esc(c.props?.status || "")}</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+// ==================== OPEN / PRESENT / EDIT CARD ====================
+function openCard(id, startEdit = false) {
+  currentCardId = id;
+  isNewDraft = false;
+  if (startEdit) {
+    const found = archive.cards.find(c => c.id === id);
+    editingDraft = found ? JSON.parse(JSON.stringify(found)) : null;
+    isEditing = !!editingDraft;
+  } else {
+    editingDraft = null;
+    isEditing = false;
+  }
+  document.getElementById("cardModal").classList.add("open");
+  document.body.style.overflow = "hidden";
+  renderCardSheet();
+}
+
+function startEditCurrentCard() {
+  const found = archive.cards.find(c => c.id === currentCardId);
+  if (!found) return;
+  editingDraft = JSON.parse(JSON.stringify(found));
+  isNewDraft = false;
+  isEditing = true;
+  renderCardSheet();
+}
+
+function cancelEditCard() {
+  if (isNewDraft) {
+    closeCardModal();
+    return;
+  }
+  editingDraft = null;
+  isEditing = false;
+  renderCardSheet();
+}
+
+function closeCardModal() {
+  document.getElementById("cardModal").classList.remove("open");
+  document.body.style.overflow = "";
+  currentCardId = null;
+  editingDraft = null;
+  isNewDraft = false;
+  isEditing = false;
+}
+
+function togglePresentation() {
+  isPresentation = !isPresentation;
+  if (isPresentation) {
+    editingDraft = null;
+    isEditing = false;
+  }
+  document.getElementById("cardModal").classList.toggle("presentation-mode", isPresentation);
+  renderCardSheet();
+}
+
+function stepCard(dir) {
+  const list = getFilteredCards();
+  const idx = list.findIndex(c => c.id === currentCardId);
+  if (idx === -1 || list.length < 2) return;
+  const next = list[(idx + dir + list.length) % list.length];
+  currentCardId = next.id;
+  renderCardSheet();
+}
+
+function openLightbox(src) {
+  if (!src) return;
+  document.getElementById("lightboxImg").src = src;
+  document.getElementById("lightbox").classList.add("open");
+}
+
+function renderCardSheet() {
+  const card = isEditing ? editingDraft : archive.cards.find(c => c.id === currentCardId);
+  if (!card) return;
+  const schema = CARD_SCHEMAS[card.type] || CARD_SCHEMAS.item;
+  const sheet = document.getElementById("cardSheet");
+
+  if (!isEditing) {
+    const propsHtml = schema.fields.map(f => {
+      const val = card.props?.[f.key];
+      if (!val) return "";
+      return `<div class="prop-cell"><span class="prop-label">${esc(f.label)}</span><span class="prop-val">${esc(val)}</span></div>`;
+    }).filter(Boolean).join("");
+
+    const sectionsHtml = (card.sections || []).map(s => `
+      <section class="detail-section">
+        <h3 class="detail-heading">${esc(s.title)}</h3>
+        <p class="detail-body">${esc(s.body)}</p>
+      </section>
+    `).join("");
+
+    const galleryHtml = (card.gallery && card.gallery.length) ? `
+      <div class="gallery-block">
+        <div class="sheet-kicker">Дополнительные референсы (${card.gallery.length})</div>
+        <div class="gallery-grid">
+          ${card.gallery.map(g => `
+            <div class="gallery-item">
+              <img src="${esc(g.url)}" alt="${esc(g.caption)}" onclick="openLightbox(this.src)">
+              ${g.caption ? `<div class="gallery-cap">${esc(g.caption)}</div>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    ` : "";
+
+    sheet.innerHTML = `
+      <div class="sheet-topbar">
+        <div class="brand-stamp"><span class="brand-dot"></span><span>ЭХО-КАМЕРА 2026</span></div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn btn-ghost" onclick="stepCard(-1)" title="Предыдущая карточка">←</button>
+          <button class="btn btn-ghost" onclick="stepCard(1)" title="Следующая карточка">→</button>
+          <button class="btn ${isPresentation ? 'btn-primary' : ''}" onclick="togglePresentation()">
+            ${isPresentation ? "✦ Выйти из показа" : "✦ Презентация"}
+          </button>
+          <button class="btn hide-in-pres" id="singleDocxBtn" onclick="exportSingleCardDocx()" title="Скачать эту карточку в формате Word (.docx)">↓ .docx</button>
+          <button class="btn hide-in-pres" onclick="startEditCurrentCard()">✎ Изменить</button>
+          <button class="btn btn-ghost" onclick="closeCardModal()">✕</button>
+        </div>
+      </div>
+
+      <div class="sheet-hero">
+        ${card.heroImage
+          ? `<img class="sheet-hero-media" src="${esc(card.heroImage)}" alt="${esc(card.title)}" onclick="openLightbox(this.src)">`
+          : `<div class="sheet-hero-empty"><div class="echo-rings">ЭХО · РЕФЕРЕНС НЕ ЗАГРУЖЕН</div></div>`
+        }
+        ${card.heroCaption ? `<div class="hero-caption-bar">${esc(card.heroCaption)}</div>` : ""}
+      </div>
+
+      <div class="sheet-content">
+        <div class="sheet-kicker">${esc(schema.label)} ${card.props?.[schema.subFilterKey] ? "· " + esc(card.props[schema.subFilterKey]) : ""}</div>
+        <h1 class="sheet-title">${card.type === "scene" && card.props?.number ? `Сцена ${esc(card.props.number)}. ` : ""}${esc(card.title)}</h1>
+        ${card.summary ? `<p class="sheet-summary">${esc(card.summary)}</p>` : ""}
+        ${propsHtml ? `<div class="props-grid">${propsHtml}</div>` : ""}
+        ${sectionsHtml}
+        ${galleryHtml}
+      </div>
+    `;
+  } else {
+    // EDIT MODE
+    const presetButtons = Object.keys(schema.presets || {}).map(pName =>
+      `<button type="button" class="btn" style="font-size:12px; padding:5px 10px;" onclick="applySectionPreset('${esc(pName)}')">+ ${esc(pName)}</button>`
+    ).join("");
+    const busyUpload = uploadingCount > 0;
+
+    sheet.innerHTML = `
+      <div class="sheet-topbar">
+        <div class="brand-stamp"><span class="brand-dot"></span><span>ЭХО-КАМЕРА 2026 · ${isNewDraft ? "НОВАЯ КАРТОЧКА" : "РЕДАКТОР"}</span></div>
+        <div style="display:flex; gap:8px;">
+          ${!isNewDraft ? `<button class="btn btn-danger" onclick="deleteCurrentCard()">Удалить</button>` : ""}
+          <button class="btn btn-primary" ${busyUpload ? "disabled" : ""} onclick="saveCardEdits()">${busyUpload ? "⏳ Загрузка фото..." : "✓ Сохранить"}</button>
+          <button class="btn btn-ghost" onclick="cancelEditCard()">Отмена</button>
+        </div>
+      </div>
+
+      <div class="sheet-content">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:14px;">
+          <div class="field-group" style="margin:0;">
+            <label class="field-label">Вид карточки (Профиль)</label>
+            <select id="editType" class="input-select" onchange="changeCardTypeInEditor(this.value)">
+              ${Object.entries(CARD_SCHEMAS).map(([k, v]) => `<option value="${k}" ${card.type === k ? 'selected' : ''}>${esc(v.label)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field-group" style="margin:0;">
+            <label class="field-label">${esc(schema.titleLabel)}</label>
+            <input id="editTitle" class="input-text" value="${esc(card.title)}" placeholder="Введите название...">
+          </div>
+        </div>
+
+        <!-- Hero Reference Image Upload -->
+        <div class="section-editor-card">
+          <label class="field-label">Главная картинка в оглавлении (Обложка / Слайд)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <label class="btn btn-primary" style="margin:0;">
+              ${busyUpload ? "⏳ Загрузка..." : "📷 Загрузить с телефона / ПК"}
+              <input type="file" accept="image/*" style="display:none" onchange="handleHeroUpload(event)">
+            </label>
+            <input id="editHeroImage" class="input-text" style="flex:1; min-width:180px;" value="${esc(card.heroImage || '')}" placeholder="или вставьте прямую ссылку на фото...">
+          </div>
+          ${card.heroImage ? `<div style="margin-bottom:8px;"><img src="${esc(card.heroImage)}" alt="" style="max-height:110px; border-radius:6px; border:1px solid var(--border-subtle);"></div>` : ""}
+          <input id="editHeroCaption" class="input-text" value="${esc(card.heroCaption || '')}" placeholder="Подпись под картинкой (что это за референс / дримкаст)...">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Краткое описание в шапке (суть объекта для оглавления и питчинга)</label>
+          <textarea id="editSummary" class="input-area" style="min-height:64px;">${esc(card.summary || '')}</textarea>
+        </div>
+
+        <!-- Dynamic Properties of Selected Type -->
+        <div class="field-group">
+          <label class="field-label">Свойства профиля «${esc(schema.label)}»</label>
+          <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap:10px;">
+            ${schema.fields.map(f => {
+              const curVal = card.props?.[f.key] ?? (f.options ? f.options[0] : "");
+              if (f.options) {
+                const opts = f.options.includes(curVal) || !curVal ? f.options : [curVal, ...f.options];
+                return `
+                  <div>
+                    <span class="prop-label">${esc(f.label)}</span>
+                    <select data-prop="${f.key}" class="input-select">
+                      ${opts.map(o => `<option value="${esc(o)}" ${curVal === o ? 'selected' : ''}>${esc(o)}</option>`).join("")}
+                    </select>
+                  </div>`;
+              }
+              return `
+                <div>
+                  <span class="prop-label">${esc(f.label)}</span>
+                  <input data-prop="${f.key}" class="input-text" value="${esc(curVal)}">
+                </div>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <!-- Editable Detailed Sections -->
+        <div class="field-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <label class="field-label" style="margin:0;">Подробные пункты карточки (можно менять и добавлять)</label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">${presetButtons}</div>
+          </div>
+          <div id="sectionsEditorList">
+            ${(card.sections || []).map((s, idx) => `
+              <div class="section-editor-card">
+                <div class="section-editor-top">
+                  <input class="input-text sec-title-in" value="${esc(s.title)}" placeholder="Заголовок пункта...">
+                  <button type="button" class="btn btn-ghost" onclick="moveSec(${idx}, -1)">↑</button>
+                  <button type="button" class="btn btn-ghost" onclick="moveSec(${idx}, 1)">↓</button>
+                  <button type="button" class="btn btn-ghost" style="color:var(--danger);" onclick="removeSec(${idx})">✕</button>
+                </div>
+                <textarea class="input-area sec-body-in" placeholder="Подробное описание...">${esc(s.body)}</textarea>
+              </div>
+            `).join("")}
+          </div>
+          <button type="button" class="btn" onclick="addEmptySec()">+ Добавить свой пункт</button>
+        </div>
+
+        <!-- Additional Reference Gallery Editor -->
+        <div class="field-group" style="margin-top:20px;">
+          <label class="field-label">Галерея дополнительных референсов</label>
+          <label class="btn" style="margin-bottom:10px;">
+            ${busyUpload ? "⏳ Загрузка фото..." : "+ Добавить фото в галерею"}
+            <input type="file" accept="image/*" multiple style="display:none" onchange="handleGalleryUpload(event)">
+          </label>
+          <div class="gallery-grid">
+            ${(card.gallery || []).map((g, gi) => `
+              <div class="gallery-item" style="padding:6px;">
+                <img src="${esc(g.url)}" alt="">
+                <input class="input-text gal-cap-in" style="margin-top:6px; font-size:12px; padding:5px 7px;" value="${esc(g.caption || '')}" placeholder="Подпись..." onchange="updateGalCap(${gi}, this.value)">
+                <div style="display:flex; justify-content:space-between; margin-top:5px;">
+                  <button type="button" class="btn btn-ghost" style="font-size:11px; color:var(--amber);" onclick="promoteToHero(${gi})">★ На обложку</button>
+                  <button type="button" class="btn btn-ghost" style="font-size:11px; color:var(--danger);" onclick="removeGalItem(${gi})">Удалить</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+// ==================== EDITOR HELPERS ====================
+function syncDraftFromDom() {
+  if (!editingDraft) return;
+  const titleEl = document.getElementById("editTitle");
+  if (!titleEl) return;
+
+  editingDraft.title = titleEl.value.trim();
+  editingDraft.heroImage = document.getElementById("editHeroImage").value.trim();
+  editingDraft.heroCaption = document.getElementById("editHeroCaption").value.trim();
+  editingDraft.summary = document.getElementById("editSummary").value.trim();
+
+  const nextProps = {};
+  document.querySelectorAll("[data-prop]").forEach(el => {
+    nextProps[el.getAttribute("data-prop")] = el.value.trim();
+  });
+  editingDraft.props = nextProps;
+
+  const titles = [...document.querySelectorAll(".sec-title-in")];
+  const bodies = [...document.querySelectorAll(".sec-body-in")];
+  editingDraft.sections = titles.map((t, i) => ({
+    title: t.value.trim() || "Пункт",
+    body: bodies[i].value
+  }));
+
+  const galCaps = [...document.querySelectorAll(".gal-cap-in")];
+  if (editingDraft.gallery && galCaps.length === editingDraft.gallery.length) {
+    galCaps.forEach((inp, i) => { editingDraft.gallery[i].caption = inp.value; });
+  }
+}
+
+function buildDefaultPropsForType(t) {
+  const schema = CARD_SCHEMAS[t] || CARD_SCHEMAS.item;
+  const p = {};
+  schema.fields.forEach(f => {
+    p[f.key] = f.options ? f.options[0] : "";
+  });
+  if (p.era) p.era = "2040";
+  return p;
+}
+
+function changeCardTypeInEditor(newType) {
+  syncDraftFromDom();
+  if (!editingDraft) return;
+  const oldProps = editingDraft.props || {};
+  editingDraft.type = newType;
+  const defaults = buildDefaultPropsForType(newType);
+  Object.keys(defaults).forEach(k => {
+    if (oldProps[k]) defaults[k] = oldProps[k];
+  });
+  editingDraft.props = defaults;
+
+  const schema = CARD_SCHEMAS[newType];
+  const isAllEmpty = (editingDraft.sections || []).every(s => !s.body.trim());
+  if (!editingDraft.sections || !editingDraft.sections.length || isAllEmpty) {
+    const firstPreset = Object.values(schema.presets)[0] || ["Описание"];
+    editingDraft.sections = firstPreset.map(t => ({ title: t, body: "" }));
+  }
+  renderCardSheet();
+}
+
+function applySectionPreset(presetName) {
+  syncDraftFromDom();
+  if (!editingDraft) return;
+  const titles = CARD_SCHEMAS[editingDraft.type]?.presets?.[presetName] || [];
+  const existingTitles = new Set((editingDraft.sections || []).map(s => s.title));
+  titles.forEach(t => {
+    if (!existingTitles.has(t)) editingDraft.sections.push({ title: t, body: "" });
+  });
+  renderCardSheet();
+}
+
+function addEmptySec() {
+  syncDraftFromDom();
+  if (!editingDraft) return;
+  editingDraft.sections = editingDraft.sections || [];
+  editingDraft.sections.push({ title: "", body: "" });
+  renderCardSheet();
+}
+
+function moveSec(idx, dir) {
+  syncDraftFromDom();
+  if (!editingDraft) return;
+  const ni = idx + dir;
+  if (ni < 0 || ni >= editingDraft.sections.length) return;
+  const tmp = editingDraft.sections[idx];
+  editingDraft.sections[idx] = editingDraft.sections[ni];
+  editingDraft.sections[ni] = tmp;
+  renderCardSheet();
+}
+
+function removeSec(idx) {
+  syncDraftFromDom();
+  if (!editingDraft) return;
+  editingDraft.sections.splice(idx, 1);
+  renderCardSheet();
+}
+
+async function handleHeroUpload(ev) {
+  const file = ev.target.files?.[0];
+  if (!file || !editingDraft) return;
+  syncDraftFromDom();
+  uploadingCount++;
+  renderCardSheet();
+  try {
+    const url = await uploadReferenceImage(file);
+    if (editingDraft) editingDraft.heroImage = url;
+  } finally {
+    uploadingCount = Math.max(0, uploadingCount - 1);
+    renderCardSheet();
+  }
+}
+
+async function handleGalleryUpload(ev) {
+  const files = [...(ev.target.files || [])];
+  if (!files.length || !editingDraft) return;
+  syncDraftFromDom();
+  editingDraft.gallery = editingDraft.gallery || [];
+  uploadingCount++;
+  renderCardSheet();
+  try {
+    for (const f of files) {
+      const url = await uploadReferenceImage(f);
+      if (!editingDraft) break;
+      editingDraft.gallery.push({ url, caption: "" });
+      if (!editingDraft.heroImage) editingDraft.heroImage = url;
+    }
+  } finally {
+    uploadingCount = Math.max(0, uploadingCount - 1);
+    renderCardSheet();
+  }
+}
+
+function updateGalCap(gi, val) {
+  if (editingDraft?.gallery?.[gi]) editingDraft.gallery[gi].caption = val;
+}
+
+function promoteToHero(gi) {
+  syncDraftFromDom();
+  const g = editingDraft?.gallery?.[gi];
+  if (g) {
+    editingDraft.heroImage = g.url;
+    if (g.caption && !editingDraft.heroCaption) editingDraft.heroCaption = g.caption;
+    renderCardSheet();
+  }
+}
+
+function removeGalItem(gi) {
+  syncDraftFromDom();
+  if (!editingDraft?.gallery) return;
+  editingDraft.gallery.splice(gi, 1);
+  renderCardSheet();
+}
+
+async function saveCardEdits() {
+  if (uploadingCount > 0 || !editingDraft) return;
+  syncDraftFromDom();
+  editingDraft.title = editingDraft.title || "Без названия";
+  editingDraft.updatedAt = new Date().toISOString();
+
+  const savedCard = JSON.parse(JSON.stringify(editingDraft));
+  const idx = archive.cards.findIndex(c => c.id === savedCard.id);
+  if (idx >= 0) {
+    archive.cards[idx] = savedCard;
+  } else {
+    archive.cards.unshift(savedCard);
+  }
+  currentCardId = savedCard.id;
+  editingDraft = null;
+  isNewDraft = false;
+  isEditing = false;
+  renderCardSheet();
+  await persistArchive();
+}
+
+function createNewCard() {
+  const t = activeType === "all" ? "item" : activeType;
+  const schema = CARD_SCHEMAS[t];
+  const firstPreset = Object.values(schema.presets)[0] || ["Описание"];
+  const newCard = {
+    id: "card-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+    type: t,
+    title: "",
+    heroImage: "",
+    heroCaption: "",
+    summary: "",
+    updatedAt: new Date().toISOString(),
+    props: buildDefaultPropsForType(t),
+    sections: firstPreset.map(secTitle => ({ title: secTitle, body: "" })),
+    gallery: []
+  };
+  currentCardId = newCard.id;
+  editingDraft = newCard;
+  isNewDraft = true;
+  isEditing = true;
+  isPresentation = false;
+  document.getElementById("cardModal").classList.remove("presentation-mode");
+  document.getElementById("cardModal").classList.add("open");
+  document.body.style.overflow = "hidden";
+  renderCardSheet();
+  setTimeout(() => document.getElementById("editTitle")?.focus(), 40);
+}
+
+async function deleteCurrentCard() {
+  if (!confirm("Удалить эту карточку из архива?")) return;
+  const delId = currentCardId;
+  archive.deletedIds = archive.deletedIds || [];
+  if (delId && !archive.deletedIds.includes(delId)) archive.deletedIds.push(delId);
+  archive.cards = archive.cards.filter(c => c.id !== delId);
+  closeCardModal();
+  await persistArchive();
+}
+
+// ==================== SYNC MODAL & JSON BACKUP ====================
+function openSyncModal() {
+  const gh = getGhConfig() || {};
+  document.getElementById("ghRepo").value = gh.repo || DEFAULT_PUBLIC_REPO;
+  document.getElementById("ghBranch").value = gh.branch || DEFAULT_PUBLIC_BRANCH;
+  document.getElementById("ghToken").value = gh.token || "";
+  document.getElementById("syncModal").classList.add("open");
+}
+
+function closeSyncModal() {
+  document.getElementById("syncModal").classList.remove("open");
+}
+
+async function saveGhConfigAndSync() {
+  const repo = document.getElementById("ghRepo").value.trim();
+  const branch = document.getElementById("ghBranch").value.trim() || "main";
+  const token = document.getElementById("ghToken").value.trim();
+  if (!repo || !token) {
+    localStorage.removeItem(GH_CFG_KEY);
+    updateSyncBadge();
+    closeSyncModal();
+    return;
+  }
+  const cfg = { repo, branch, token };
+  localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
+  const ok = await pushToGitHub(cfg);
+  updateSyncBadge();
+  closeSyncModal();
+  alert(ok ? "Облачная синхронизация 24/7 подключена и архив выгружен!" : "Не удалось записать в GitHub — проверьте токен и права Contents: Read & Write.");
+}
+
+function copyViewerLink() {
+  const viewerUrl = location.origin + location.pathname;
+  navigator.clipboard.writeText(viewerUrl);
+  alert("Публичная ссылка (просмотр и презентация без ключа) скопирована:\n" + viewerUrl);
+}
+
+function copyInviteLink() {
+  const repo = document.getElementById("ghRepo").value.trim();
+  const branch = document.getElementById("ghBranch").value.trim() || "main";
+  const token = document.getElementById("ghToken").value.trim();
+  if (!repo || !token) {
+    alert("Сначала укажите репозиторий и ключ записи.");
+    return;
+  }
+  const hash = btoa(JSON.stringify({ repo, branch, token }));
+  const inviteUrl = location.origin + location.pathname + "#gh=" + hash;
+  navigator.clipboard.writeText(inviteUrl);
+  alert("Ссылка с правом редактора скопирована! (Не публикуйте её в открытых чатах — отправляйте лично участникам команды).");
+}
+
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function exportArchiveJson() {
+  const blob = new Blob([JSON.stringify(archive, null, 2)], { type: "application/json" });
+  triggerBlobDownload(blob, "ЭХО-КАМЕРА_2026_Архив.json");
+}
+
+// ==================== PURE-JS DOCX GENERATOR (SINGLE CARD & FULL ARCHIVE) ====================
+const CRC32_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32Bytes(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC32_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZipStore(entries) {
+  const enc = new TextEncoder();
+  const localParts = [];
+  const cdParts = [];
+  let offset = 0;
+
+  for (const entry of entries) {
+    const nameBytes = enc.encode(entry.name);
+    const data = entry.data instanceof Uint8Array ? entry.data : enc.encode(String(entry.data));
+    const crc = crc32Bytes(data);
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0x0021, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+
+    const cd = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0x0021, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    cd.set(nameBytes, 46);
+
+    localParts.push(lh, data);
+    cdParts.push(cd);
+    offset += lh.length + data.length;
+  }
+
+  const cdSize = cdParts.reduce((s, p) => s + p.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+
+  return new Blob([...localParts, ...cdParts, eocd], {
+    type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  });
+}
+
+function xmlEsc(s) {
+  return String(s ?? "")
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function safeFileSlug(s) {
+  const cleaned = String(s || "Карточка").replace(/[\\/:*?"<>|]+/g, "_").trim();
+  return (cleaned || "Карточка").slice(0, 70);
+}
+
+async function fetchImageForDocx(url) {
+  if (!url) return null;
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      if (!url.startsWith("data:")) el.crossOrigin = "anonymous";
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = url;
+    });
+    let w = img.naturalWidth || img.width || 800;
+    let h = img.naturalHeight || img.height || 450;
+    const maxPx = 1100;
+    if (w > maxPx || h > maxPx) {
+      if (w >= h) { h = Math.round(h * (maxPx / w)); w = maxPx; }
+      else { w = Math.round(w * (maxPx / h)); h = maxPx; }
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#12161d";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.85));
+    if (!blob) return null;
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    return { bytes, width: w, height: h };
+  } catch {
+    return null;
+  }
+}
+
+function wPara(text, opts = {}) {
+  const { size = 22, bold = false, italic = false, color = "1F2328", spaceBefore = 0, spaceAfter = 120, leftBorder = false } = opts;
+  const lines = String(text ?? "").split(/\r?\n/);
+  const runs = lines.map((ln, idx) => {
+    const br = idx > 0 ? "<w:br/>" : "";
+    return `${br}<w:t xml:space="preserve">${xmlEsc(ln)}</w:t>`;
+  }).join("");
+  const pBdr = leftBorder
+    ? `<w:pBdr><w:left w:val="single" w:sz="18" w:space="10" w:color="C88A3E"/></w:pBdr><w:ind w:left="160"/>`
+    : "";
+  return `<w:p>
+    <w:pPr>
+      ${pBdr}
+      <w:spacing w:before="${spaceBefore}" w:after="${spaceAfter}" w:line="276" w:lineRule="auto"/>
+    </w:pPr>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>
+        ${bold ? "<w:b/>" : ""}
+        ${italic ? "<w:i/>" : ""}
+        <w:color w:val="${color}"/>
+        <w:sz w:val="${size}"/>
+        <w:szCs w:val="${size}"/>
+      </w:rPr>
+      ${runs}
+    </w:r>
+  </w:p>`;
+}
+
+function wImagePara(rId, docPrId, widthPx, heightPx, maxEmuW = 5400000, maxEmuH = 3400000) {
+  let cx = Math.round(widthPx * 9525);
+  let cy = Math.round(heightPx * 9525);
+  if (cx > maxEmuW) { cy = Math.round(cy * (maxEmuW / cx)); cx = maxEmuW; }
+  if (cy > maxEmuH) { cx = Math.round(cx * (maxEmuH / cy)); cy = maxEmuH; }
+  return `<w:p>
+    <w:pPr><w:spacing w:before="80" w:after="80"/></w:pPr>
+    <w:r>
+      <w:drawing>
+        <wp:inline distT="0" distB="0" distL="0" distR="0">
+          <wp:extent cx="${cx}" cy="${cy}"/>
+          <wp:docPr id="${docPrId}" name="Picture ${docPrId}"/>
+          <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+            <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+              <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                <pic:nvPicPr>
+                  <pic:cNvPr id="${docPrId}" name="img_${docPrId}.jpg"/>
+                  <pic:cNvPicPr/>
+                </pic:nvPicPr>
+                <pic:blipFill>
+                  <a:blip r:embed="${rId}"/>
+                  <a:stretch><a:fillRect/></a:stretch>
+                </pic:blipFill>
+                <pic:spPr>
+                  <a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>
+                  <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+                </pic:spPr>
+              </pic:pic>
+            </a:graphicData>
+          </a:graphic>
+        </wp:inline>
+      </w:drawing>
+    </w:r>
+  </w:p>`;
+}
+
+function wPropsTable(rows) {
+  if (!rows.length) return "";
+  const trs = rows.map(([label, val]) => `<w:tr>
+    <w:tc>
+      <w:tcPr>
+        <w:tcW w:w="3000" w:type="dxa"/>
+        <w:shd w:val="clear" w:color="auto" w:fill="F4F5F7"/>
+        <w:tcMar><w:top w:w="80" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar>
+      </w:tcPr>
+      ${wPara(label, { size: 19, bold: true, color: "57606A", spaceAfter: 0 })}
+    </w:tc>
+    <w:tc>
+      <w:tcPr>
+        <w:tcW w:w="6360" w:type="dxa"/>
+        <w:tcMar><w:top w:w="80" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar>
+      </w:tcPr>
+      ${wPara(val, { size: 21, bold: false, color: "1F2328", spaceAfter: 0 })}
+    </w:tc>
+  </w:tr>`).join("");
+
+  return `<w:tbl>
+    <w:tblPr>
+      <w:tblW w:w="9360" w:type="dxa"/>
+      <w:tblBorders>
+        <w:top w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
+        <w:left w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
+        <w:bottom w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
+        <w:right w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
+        <w:insideH w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
+        <w:insideV w:val="single" w:sz="4" w:space="0" w:color="D0D7DE"/>
+      </w:tblBorders>
+    </w:tblPr>
+    ${trs}
+  </w:tbl>
+  ${wPara("", { spaceAfter: 80 })}`;
+}
+
+async function generateDocxBlobForCards(cardsList, includeCover = false) {
+  const mediaEntries = [];
+  const relItems = [`<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`];
+  let imgSeq = 1;
+  let docPrSeq = 1;
+  const bodyChunks = [];
+
+  async function registerImg(url) {
+    const res = await fetchImageForDocx(url);
+    if (!res) return null;
+    const idx = imgSeq++;
+    const rId = `rIdImg${idx}`;
+    const fname = `media/image${idx}.jpg`;
+    mediaEntries.push({ name: `word/${fname}`, data: res.bytes });
+    relItems.push(`<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${fname}"/>`);
+    return { rId, width: res.width, height: res.height };
+  }
+
+  if (includeCover) {
+    const dt = new Date().toLocaleDateString("ru-RU");
+    bodyChunks.push(
+      wPara("ЭХО-КАМЕРА 2026", { size: 22, bold: true, color: "B8762C", spaceAfter: 60 }),
+      wPara("Архив карточек разработки проекта", { size: 40, bold: true, color: "111418", spaceAfter: 140 }),
+      wPara(`Дата выгрузки: ${dt} · Всего карточек: ${cardsList.length}`, { size: 21, italic: true, color: "57606A", spaceAfter: 240 })
+    );
+    if (cardsList.length > 0) {
+      bodyChunks.push(`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`);
+    } else {
+      bodyChunks.push(wPara("В архиве пока нет созданных карточек.", { size: 22, color: "57606A" }));
+    }
+  }
+
+  for (let ci = 0; ci < cardsList.length; ci++) {
+    const card = cardsList[ci];
+    const schema = CARD_SCHEMAS[card.type] || CARD_SCHEMAS.item;
+    const sub = card.props?.[schema.subFilterKey] ? ` · ${card.props[schema.subFilterKey]}` : "";
+    const fullTitle = (card.type === "scene" && card.props?.number ? `Сцена ${card.props.number}. ` : "") + (card.title || "Без названия");
+
+    bodyChunks.push(
+      wPara(`ЭХО-КАМЕРА 2026 · ${schema.label.toUpperCase()}${sub.toUpperCase()}`, { size: 18, bold: true, color: "B8762C", spaceAfter: 40 }),
+      wPara(fullTitle, { size: 34, bold: true, color: "111418", spaceAfter: 120 })
+    );
+
+    if (card.heroImage) {
+      const hImg = await registerImg(card.heroImage);
+      if (hImg) {
+        bodyChunks.push(wImagePara(hImg.rId, docPrSeq++, hImg.width, hImg.height));
+      }
+    }
+    if (card.heroCaption) {
+      bodyChunks.push(wPara(card.heroCaption, { size: 19, italic: true, color: "6E5028", spaceAfter: 140 }));
+    }
+    if (card.summary) {
+      bodyChunks.push(wPara(card.summary, { size: 23, italic: false, color: "24292F", spaceBefore: 40, spaceAfter: 180, leftBorder: true }));
+    }
+
+    const propRows = schema.fields
+      .map(f => [f.label, card.props?.[f.key] || ""])
+      .filter(([, v]) => String(v).trim() !== "");
+    if (propRows.length) {
+      bodyChunks.push(wPropsTable(propRows));
+    }
+
+    for (const sec of (card.sections || [])) {
+      if (!String(sec.title || "").trim() && !String(sec.body || "").trim()) continue;
+      bodyChunks.push(
+        wPara(sec.title || "Пункт", { size: 25, bold: true, color: "8F581E", spaceBefore: 140, spaceAfter: 60 }),
+        wPara(sec.body || "—", { size: 22, color: "1F2328", spaceAfter: 120 })
+      );
+    }
+
+    if (card.gallery && card.gallery.length) {
+      bodyChunks.push(wPara(`Дополнительные референсы (${card.gallery.length})`, { size: 24, bold: true, color: "8F581E", spaceBefore: 160, spaceAfter: 80 }));
+      for (const g of card.gallery) {
+        const gImg = await registerImg(g.url);
+        if (gImg) {
+          bodyChunks.push(wImagePara(gImg.rId, docPrSeq++, gImg.width, gImg.height, 4200000, 2600000));
+        }
+        if (g.caption) {
+          bodyChunks.push(wPara(g.caption, { size: 19, italic: true, color: "57606A", spaceAfter: 120 }));
+        }
+      }
+    }
+
+    if (ci < cardsList.length - 1) {
+      bodyChunks.push(`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`);
+    }
+  }
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Default Extension="jpg" ContentType="image/jpeg"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`;
+
+  const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rIdDoc" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+  const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${relItems.join("\n  ")}
+</Relationships>`;
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>
+        <w:sz w:val="22"/>
+        <w:szCs w:val="22"/>
+        <w:lang w:val="ru-RU"/>
+      </w:rPr>
+    </w:rPrDefault>
+  </w:docDefaults>
+</w:styles>`;
+
+  const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+            xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+            xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+            xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+            xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+  <w:body>
+    ${bodyChunks.join("\n")}
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+  return buildZipStore([
+    { name: "[Content_Types].xml", data: contentTypesXml },
+    { name: "_rels/.rels", data: rootRelsXml },
+    { name: "word/_rels/document.xml.rels", data: docRelsXml },
+    { name: "word/styles.xml", data: stylesXml },
+    { name: "word/document.xml", data: documentXml },
+    ...mediaEntries
+  ]);
+}
+
+async function exportSingleCardDocx() {
+  const card = archive.cards.find(c => c.id === currentCardId);
+  if (!card) return;
+  const btn = document.getElementById("singleDocxBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ .docx..."; }
+  try {
+    const schema = CARD_SCHEMAS[card.type] || CARD_SCHEMAS.item;
+    const prefix = card.type === "scene" && card.props?.number ? `Сцена_${card.props.number}_` : `${schema.singular.replace(/\s*\/\s*/g, "_")}_`;
+    const blob = await generateDocxBlobForCards([card], false);
+    triggerBlobDownload(blob, `${safeFileSlug(prefix + (card.title || "Карточка"))}.docx`);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "↓ .docx"; }
+  }
+}
+
+async function exportAllCardsDocx() {
+  const btn = document.getElementById("exportAllDocxBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ Сборка .docx..."; }
+  try {
+    const typeOrder = ["character", "item", "location", "world", "scene"];
+    const sorted = [...(archive.cards || [])].sort((a, b) => {
+      const ta = typeOrder.indexOf(a.type), tb = typeOrder.indexOf(b.type);
+      if (ta !== tb) return ta - tb;
+      if (a.type === "scene") return (parseInt(a.props?.number) || 999) - (parseInt(b.props?.number) || 999);
+      return String(a.title || "").localeCompare(String(b.title || ""), "ru");
+    });
+    const blob = await generateDocxBlobForCards(sorted, true);
+    triggerBlobDownload(blob, "ЭХО-КАМЕРА_2026_Все_карточки.docx");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "↓ Все карточки (.docx)"; }
+  }
+}
+
+function importArchiveJson(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = async e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed.cards) {
+        archive = parsed;
+        await persistArchive();
+        closeSyncModal();
+        alert("Архив успешно загружен (" + archive.cards.length + " карточек)!");
+      }
+    } catch { alert("Ошибка чтения JSON файла."); }
+  };
+  r.readAsText(file);
+}
+
+document.addEventListener("keydown", e => {
+  if (!currentCardId || isEditing) return;
+  if (e.key === "ArrowRight") stepCard(1);
+  if (e.key === "ArrowLeft") stepCard(-1);
+  if (e.key === "Escape") closeCardModal();
+});
+
+initApp();
+</script>
+</body>
+</html>
