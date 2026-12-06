@@ -935,8 +935,11 @@ async function persistArchive() {
       updateSyncBadge("✓ Сохранено в облако", "var(--ok)");
       setTimeout(() => updateSyncBadge(), 2000);
     } else {
-      updateSyncBadge("⚠ Ошибка облака (сохранено локально)", "var(--danger)");
+      updateSyncBadge("⚠ Ошибка облака (сохранено в браузере)", "var(--danger)");
     }
+  } else if (!serverAvailable) {
+    updateSyncBadge("💾 Сохранено в браузере (подключите облако)", "var(--amber)");
+    setTimeout(() => updateSyncBadge(), 2600);
   }
 }
 
@@ -983,8 +986,8 @@ function mergeArchives(localArc, remoteArc) {
 
 async function pullPublicArchive() {
   try {
-    // 1. Try real-time GitHub API unauthenticated (0s cache delay)
-    const apiUrl = `https://api.github.com/repos/${DEFAULT_PUBLIC_REPO}/contents/data/archive.json?ref=${DEFAULT_PUBLIC_BRANCH}`;
+    // 1. Real-time GitHub API unauthenticated — MERGE with localStorage (never wipe local cards!)
+    const apiUrl = `https://api.github.com/repos/${DEFAULT_PUBLIC_REPO}/contents/data/archive.json?ref=${DEFAULT_PUBLIC_BRANCH}&_t=${Date.now()}`;
     const r = await fetch(apiUrl, { headers: { "Accept": "application/vnd.github+json" }, cache: "no-store" });
     if (r.ok) {
       const meta = await r.json();
@@ -997,9 +1000,8 @@ async function pullPublicArchive() {
       }
       if (text) {
         const remote = JSON.parse(text);
-        if (remote.cards) {
-          archive = remote;
-          archive.deletedIds = archive.deletedIds || [];
+        if (Array.isArray(remote.cards)) {
+          archive = mergeArchives(archive, remote);
           localStorage.setItem(LS_KEY, JSON.stringify(archive));
           renderTabs();
           renderGrid();
@@ -1009,14 +1011,13 @@ async function pullPublicArchive() {
     }
   } catch (e) {}
 
-  // 2. Fallback to static ./data/archive.json on GitHub Pages
+  // 2. Fallback to static ./data/archive.json — MERGE with localStorage
   try {
     const r2 = await fetch(`./data/archive.json?t=${Date.now()}`, { cache: "no-store" });
     if (r2.ok) {
       const remote = await r2.json();
-      if (remote.cards) {
-        archive = remote;
-        archive.deletedIds = archive.deletedIds || [];
+      if (Array.isArray(remote.cards)) {
+        archive = mergeArchives(archive, remote);
         localStorage.setItem(LS_KEY, JSON.stringify(archive));
         renderTabs();
         renderGrid();
@@ -1028,7 +1029,7 @@ async function pullPublicArchive() {
 async function pullFromGitHub(gh) {
   try {
     const branch = gh.branch || "main";
-    const url = `https://api.github.com/repos/${gh.repo}/contents/data/archive.json?ref=${encodeURIComponent(branch)}`;
+    const url = `https://api.github.com/repos/${gh.repo}/contents/data/archive.json?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`;
     const r = await fetch(url, {
       headers: { "Authorization": `Bearer ${gh.token}`, "Accept": "application/vnd.github+json" },
       cache: "no-store"
@@ -1044,12 +1045,16 @@ async function pullFromGitHub(gh) {
       }
       if (text) {
         const remote = JSON.parse(text);
-        if (remote.cards) {
-          archive = remote;
-          archive.deletedIds = archive.deletedIds || [];
+        if (Array.isArray(remote.cards)) {
+          const remoteIds = new Set(remote.cards.map(c => c.id));
+          const hasUnsyncedLocal = (archive.cards || []).some(c => !remoteIds.has(c.id));
+          archive = mergeArchives(archive, remote);
           localStorage.setItem(LS_KEY, JSON.stringify(archive));
           renderTabs();
           renderGrid();
+          if (hasUnsyncedLocal) {
+            await pushToGitHub(gh);
+          }
         }
       }
     }
@@ -1067,7 +1072,7 @@ async function pushToGitHub(gh) {
     };
 
     // Always fetch latest remote sha + merge concurrent card edits before PUT
-    const check = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, { headers, cache: "no-store" });
+    const check = await fetch(`${url}?ref=${encodeURIComponent(branch)}&_t=${Date.now()}`, { headers, cache: "no-store" });
     if (check.ok) {
       const meta = await check.json();
       ghSha = meta.sha;
